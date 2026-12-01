@@ -1,5 +1,6 @@
-# Полный код модуля 3. Запускать из папки module-3-churn.
+from IPython.display import display
 
+# %%
 import pandas as pd
 import numpy as np
 import matplotlib.pyplot as plt
@@ -24,6 +25,7 @@ print(df.head())
 print(df['Churn'].value_counts())
 print(df['Churn'].value_counts(normalize=True).round(4))
 
+# %%
 # Общая информация о данных
 print(df.head())
 df.info()
@@ -36,6 +38,7 @@ print(raw.isna().sum())
 # Кодируем целевую переменную
 raw['Churn'] = raw['Churn'].map({'No': 0, 'Yes': 1})
 
+# %%
 # Шесть графиков для разведочного анализа
 fig, ax = plt.subplots(2, 3, figsize=(19, 10))
 sns.countplot(data=raw, x='Churn', ax=ax[0, 0])
@@ -66,6 +69,7 @@ plt.tight_layout()
 plt.savefig('examples/missing_values.png', dpi=150)
 plt.show()
 
+# %%
 # Разделяем данные до расчёта параметров предобработки
 from sklearn.model_selection import train_test_split, StratifiedKFold, cross_val_score
 from sklearn.preprocessing import LabelEncoder, StandardScaler
@@ -109,6 +113,7 @@ print('Размеры:', X_train.shape, X_test.shape)
 print('Доля оттока:', y_train.mean(), y_test.mean())
 print('Пропуски после обработки:', X_train.isna().sum().sum(), X_test.isna().sum().sum())
 
+# %%
 from sklearn.ensemble import RandomForestClassifier
 from xgboost import XGBClassifier
 from lightgbm import LGBMClassifier
@@ -136,6 +141,7 @@ for name, model in models.items():
     training_times[name] = time.perf_counter() - start
     print(name, 'время обучения:', round(training_times[name], 3), 'сек.')
 
+# %%
 from sklearn.metrics import (accuracy_score, precision_score, recall_score,
     f1_score, roc_auc_score, confusion_matrix, classification_report, roc_curve)
 
@@ -158,6 +164,7 @@ print('Лучший базовый результат:', best_baseline)
 print('Самая быстрая модель:', results_df['Time'].idxmin())
 print(classification_report(y_test, models[best_baseline].predict(X_test), zero_division=0))
 
+# %%
 # Матрица ошибок лучшей базовой модели
 cm = confusion_matrix(y_test, models[best_baseline].predict(X_test))
 plt.figure(figsize=(6, 5))
@@ -183,6 +190,7 @@ plt.grid(alpha=0.3)
 plt.savefig('examples/roc_curves.png', dpi=150, bbox_inches='tight')
 plt.show()
 
+# %%
 # Важность признаков двух моделей
 fig, axes = plt.subplots(1, 2, figsize=(15, 7))
 for ax, name in zip(axes, ['Random Forest', 'LightGBM']):
@@ -199,6 +207,7 @@ for col in ['Contract', 'InternetService', 'OnlineSecurity', 'TechSupport']:
 print('Новые клиенты и остальные:')
 print(raw.groupby(raw['tenure'] <= 6)['Churn'].mean().round(3))
 
+# %%
 import optuna
 from sklearn.base import clone
 
@@ -247,6 +256,7 @@ all_results = pd.concat([results_df, pd.DataFrame([optuna_result]).set_index('Mo
 print(all_results.round(4).to_string())
 print('Максимум ROC-AUC на проверке:', all_results['ROC-AUC'].idxmax())
 
+# %%
 import shap
 # Выбираем клиента с наибольшим прогнозным риском
 proba = best_model.predict_proba(X_test)[:, 1]
@@ -272,6 +282,7 @@ shap.summary_plot(shap_values, X_shap, plot_type='bar', show=False)
 plt.savefig('examples/shap_bar.png', dpi=150, bbox_inches='tight')
 plt.show()
 
+# %%
 # Объясняем конкретного клиента
 shap.plots.waterfall(explanation[-1], show=False)
 plt.savefig('examples/shap_waterfall.png', dpi=150, bbox_inches='tight')
@@ -291,6 +302,7 @@ print(client_effects.loc[client_effects.abs().nlargest(5).index])
 print('Исходные признаки клиента:')
 print(X_test_raw.iloc[worst_idx].to_string())
 
+# %%
 # Сохраняем модели под именами из методички
 filenames = ['rf_model.pkl', 'xgb_model.pkl', 'lgbm_model.pkl', 'cat_model.pkl']
 for model, filename in zip(models.values(), filenames):
@@ -312,11 +324,16 @@ with open('models/metrics.json', 'w', encoding='utf-8') as f:
     json.dump(metrics, f, ensure_ascii=False, indent=2)
 print('Модели и метрики сохранены.')
 
+# %%
 import requests
+import joblib
+import json
+import numpy as np
 from io import BytesIO
+from pathlib import Path
 
 BASE_URL = 'https://raw.githubusercontent.com/dinarnv/ml-course-minazetdinov/main/module-3-churn'
-USE_GITHUB = False
+USE_GITHUB = True
 
 def load_file(name):
     # Читаем опубликованный или локальный файл
@@ -351,6 +368,7 @@ for i in range(3):
 print('Источник:', BASE_URL if USE_GITHUB else 'локальные файлы')
 assert np.allclose(old, new) and np.array_equal(old_classes, new_classes)
 
+# %%
 # Итоговый вывод по рассчитанным метрикам
 winner = all_results['ROC-AUC'].idxmax()
 print('Лучшая по ROC-AUC на проверке:', winner)
@@ -359,3 +377,12 @@ print('Сохранённая модель:', best_name)
 print('ROC-AUC сохранённой модели:', round(optuna_result['ROC-AUC'], 4))
 print('Топ-5 SHAP:', shap_importance.nlargest(5).index.tolist())
 print('Испытаний Optuna:', len(study.trials))
+
+# %%
+# Записываем фактические версии библиотек текущего ядра
+from importlib.metadata import version
+from pathlib import Path
+packages = ['pandas', 'numpy', 'scikit-learn', 'xgboost', 'lightgbm', 'catboost', 'optuna', 'shap', 'matplotlib', 'seaborn', 'joblib', 'requests', 'ipykernel']
+versions = [name + '==' + version(name) for name in packages]
+Path('requirements_versions.txt').write_text('\n'.join(versions) + '\n', encoding='utf-8')
+print('\n'.join(versions))
