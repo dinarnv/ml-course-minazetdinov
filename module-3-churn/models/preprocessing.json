@@ -1,0 +1,10 @@
+{
+  "fill_value": 1398.125,
+  "scale_cols": [
+    "tenure",
+    "MonthlyCharges",
+    "TotalCharges",
+    "TenureYears",
+    "AvgMonthlyCharge"
+  ]
+}

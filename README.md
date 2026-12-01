@@ -10,7 +10,7 @@
 |---|---|---|
 | 1 | [Titanic — EDA и бинарная классификация](./module-1-titanic/) | Выполнено |
 | 2 | [House Prices — предобработка данных и регрессия](./module-2-house-prices/) | Выполнено |
-| 3 | Модуль 3 | Ожидается |
+| 3 | [Customer Churn — ансамблевые методы](./module-3-churn/) | Обучено, проверка публикации |
 
 ## Результаты
 
@@ -18,16 +18,18 @@
 |---|---|---|---|
 | 1 | Logistic Regression | ROC-AUC = 0.8489 | 10.12.2026 |
 | 2 | ElasticNet | R² (log) = 0.9207 | 10.12.2026 |
+| 3 | LightGBM (Optuna) | ROC-AUC = 0.8487 | 10.12.2026 |
 
-Для обоих модулей проверена загрузка сохранённых моделей из GitHub. Предсказания на трёх контрольных примерах совпали с локальными результатами.
+Для первых двух модулей проверена загрузка сохранённых моделей из GitHub. Предсказания на трёх контрольных примерах совпали с локальными результатами. Для третьего модуля проверка загрузки из GitHub ещё предстоит.
 
 ## Ноутбуки
 
 - [Модуль 1](./module-1-titanic/notebook.ipynb)
 - [Модуль 2](./module-2-house-prices/notebook.ipynb)
+- [Модуль 3](./module-3-churn/notebook.ipynb)
 
 ## Используемые инструменты
 
-Python, Pandas, NumPy, Matplotlib, Seaborn, Scikit-learn, Jupyter Notebook и Visual Studio Code.
+Python, Pandas, NumPy, Matplotlib, Seaborn, Scikit-learn, XGBoost, LightGBM, CatBoost, Optuna, SHAP, Jupyter Notebook и Visual Studio Code.
 
 Каждый модуль находится в отдельной папке и содержит описание работы, ноутбук, список библиотек, модели и результаты.
