@@ -1,3 +1,5 @@
+from IPython.display import display
+
 # %%
 # Импортируем библиотеки для таблиц, графиков и моделей
 import pandas as pd
@@ -234,32 +236,63 @@ print('Файлы сохранены. Прогнозов:',len(predictions))
 # %%
 import requests
 from io import BytesIO
+import joblib
+import json
+import numpy as np
+from pathlib import Path
+
 # Адрес моего модуля на GitHub
 BASE_URL = 'https://raw.githubusercontent.com/dinarnv/ml-course-minazetdinov/main/module-1-titanic'
-# После публикации меняем False на True
-USE_GITHUB = False
+
+# Загружаем модели из GitHub
+USE_GITHUB = True
+
 def load_model(name):
-    # Загружаем из собственного репозитория или локально
+    # Загружаем файл модели
     if USE_GITHUB:
         response = requests.get(BASE_URL + '/models/' + name, timeout=30)
         response.raise_for_status()
         return joblib.load(BytesIO(response.content))
     return joblib.load('models/' + name)
 
-# Восстанавливаем модель и параметры подготовки
+# Запоминаем локальные прогнозы до замены параметров
+local_predictions = [predict_passenger(p, lr_model, scaler, feature_cols)
+                     for p in passengers[:3]]
+
+# Сохраняем локальные параметры, чтобы повторный запуск был корректным
+local_prep = (le_sex, age_medians, age_default, fare_default, port_default)
+
+# Загружаем модель и параметры подготовки
 loaded_lr = load_model('lr_model.pkl')
 loaded_scaler = load_model('scaler.pkl')
 le_sex = load_model('le_sex.pkl')
+
+# Загружаем значения для заполнения пропусков
 age_medians, age_default, fare_default, port_default = load_model('fill_values.pkl')
+
+# Загружаем список признаков
 if USE_GITHUB:
     response = requests.get(BASE_URL + '/models/feature_cols.json', timeout=30)
     response.raise_for_status()
     loaded_features = response.json()
 else:
     loaded_features = json.loads(Path('models/feature_cols.json').read_text())
+
 # Сравниваем три прогноза до и после загрузки
-for passenger in passengers[:3]:
-    old = predict_passenger(passenger,lr_model,scaler,feature_cols)
-    new = predict_passenger(passenger,loaded_lr,loaded_scaler,loaded_features)
-    print('Совпадает:', old[0] == new[0] and np.isclose(old[1],new[1]))
+for i, passenger in enumerate(passengers[:3]):
+    old = local_predictions[i]
+    new = predict_passenger(passenger, loaded_lr, loaded_scaler, loaded_features)
+    print('Совпадает:', old[0] == new[0] and np.isclose(old[1], new[1]))
+
+# Возвращаем параметры локальной подготовки
+le_sex, age_medians, age_default, fare_default, port_default = local_prep
 print('Источник:', BASE_URL if USE_GITHUB else 'локальные файлы')
+
+# %%
+# Записываем фактические версии библиотек текущего ядра
+from importlib.metadata import version
+from pathlib import Path
+packages = ['numpy', 'pandas', 'matplotlib', 'seaborn', 'scikit-learn', 'joblib', 'requests', 'ipykernel']
+versions = [name + '==' + version(name) for name in packages]
+Path('requirements_versions.txt').write_text('\n'.join(versions) + '\n', encoding='utf-8')
+print('\n'.join(versions))
